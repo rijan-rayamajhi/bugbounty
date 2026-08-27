@@ -1,13 +1,31 @@
+scopes:
+  source:
+    files:
+      protected:
+        include:
+          - protected/**
+
 queue_rules:
-  - name: default
+  - name: strict
     merge_conditions:
       - check-success=ci-required
     merge_method: merge
+  - name: relaxed
+    merge_conditions: []
+    merge_method: merge
 
 pull_request_rules:
-  - name: automatic merge on queue
+  - name: queue protected scope strictly
     conditions:
       - base=main
+      - scope=protected
     actions:
       queue:
-        name: default
+        name: strict
+  - name: queue everything else relaxed
+    conditions:
+      - base=main
+      - -scope=protected
+    actions:
+      queue:
+        name: relaxed
